@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive SMS CRM Automation Workflow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Slate Blue & Warm Gray -->
+    <!-- Application Structure Plan: The SPA is designed with a top navigation bar to switch between four distinct, full-screen views: 'System Overview', 'Workflow Explorer', 'Component Deep Dive', and 'Future Improvements'. This tab-based structure was chosen over a long scroll page to logically segment the complex information. It allows users to focus on one aspect at a time—the high-level architecture, the step-by-step processes, the individual tools, or future plans—preventing information overload and promoting a more intuitive, self-directed exploration of the system. -->
+    <!-- Visualization & Content Choices: 
+        - System Overview: Goal is to show component relationships. Presented as an interactive diagram using styled HTML divs and CSS borders for connections. Interaction: Clicking a component highlights it and shows details, clarifying its role. This is more engaging than a static diagram.
+        - Workflow Explorer: Goal is to detail processes. Presented using sequenced cards with connecting arrows (HTML/CSS). Interaction: Sub-navigation to switch between workflows and hover effects on steps to reveal details. This breaks down complex sequences into digestible steps.
+        - Component Deep Dive: Goal is to inform about tools. Presented as a grid of clickable cards. Interaction: Clicking a card reveals detailed information in a modal-like view. This provides layered information without cluttering the UI.
+        - Future Improvements: Goal is to outline future plans. Presented as info cards. Justification: This clear, organized format makes the plans easy to read and understand.
+        - Library/Method: All visuals are created with HTML, Tailwind CSS, and vanilla JavaScript. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* cool-gray-50 */
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active {
+            color: #4f46e5; /* indigo-600 */
+            border-bottom-color: #4f46e5;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        /* Custom styles for workflow diagrams */
+        .step-card {
+            transition: all 0.2s ease-in-out;
+        }
+        .step-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .arrow {
+            position: relative;
+            width: 100%;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .arrow::before {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background-color: #cbd5e1; /* slate-300 */
+        }
+        .arrow::after {
+            content: '▼';
+            position: absolute;
+            bottom: -5px;
+            font-size: 1.2rem;
+            color: #cbd5e1; /* slate-300 */
+        }
+        .component-node {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .component-node.selected {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 3px #4f46e5;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="app" class="min-h-screen flex flex-col">
+        <!-- Header & Navigation -->
+        <header class="bg-white shadow-sm sticky top-0 z-10">
+            <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <h1 class="text-xl sm:text-2xl font-bold text-indigo-600">SMS Automation System</h1>
+                    <div class="hidden sm:flex items-center space-x-4 md:space-x-8 text-sm md:text-base font-medium text-slate-600">
+                        <a href="#overview" data-view="overview" class="nav-link active">System Overview</a>
+                        <a href="#workflows" data-view="workflows" class="nav-link">Workflow Explorer</a>
+                        <a href="#components" data-view="components" class="nav-link">Component Deep Dive</a>
+                        <a href="#improvements" data-view="improvements" class="nav-link">Future Improvements</a>
+                    </div>
+                     <div class="sm:hidden">
+                        <select id="mobile-nav" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                            <option value="overview">System Overview</option>
+                            <option value="workflows">Workflows</option>
+                            <option value="components">Components</option>
+                            <option value="improvements">Improvements</option>
+                        </select>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <main class="flex-grow container mx-auto p-4 sm:p-6 lg:p-8">
+            <!-- View 1: System Overview -->
+            <section id="overview" class="content-section active">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold mb-2">System Architecture Overview</h2>
+                    <p class="text-slate-600 max-w-3xl mx-auto">This is a high-level view of the entire automation system. It shows the core components and how they connect to orchestrate the SMS campaigns and responses. Click on any component to learn more about its specific role in the ecosystem.</p>
+                </div>
+                <div class="flex flex-col gap-8 items-center">
+                    <div class="w-full relative flex items-center justify-center min-h-[200px] md:min-h-[150px] p-4">
+                        <div class="flex flex-col md:flex-row items-center justify-center gap-y-2 md:gap-x-0 w-full flex-wrap">
+                            <!-- Google Sheets -->
+                            <div id="node-gs" data-title="Google Sheets" data-text="Acts as the database. It stores the contact list, campaign messages, and logs all sent and received messages for tracking and analysis." class="component-node bg-white p-4 rounded-lg shadow-md border border-slate-200 text-center w-36 flex-shrink-0">
+                                <span class="text-4xl">📊</span>
+                                <h4 class="font-bold mt-2">Google Sheets</h4>
+                            </div>
+
+                            <!-- Arrow -->
+                            <div class="w-full md:w-auto flex justify-center text-slate-400 text-2xl md:px-3 lg:px-6">
+                                <span class="transform rotate-90 md:rotate-0">&rarr;</span>
+                            </div>
+
+                            <!-- SMS Gateway -->
+                            <div id="node-phone" data-title="Android Phone & SMS Gateway" data-text="The physical layer for communication. It uses a local SIM card to send and receive SMS messages at a low cost, exposing an API for n8n to use." class="component-node bg-white p-4 rounded-lg shadow-md border border-slate-200 text-center w-36 flex-shrink-0">
+                                <span class="text-4xl">📱</span>
+                                <h4 class="font-bold mt-2">SMS Gateway</h4>
+                            </div>
+
+                            <!-- Arrow -->
+                            <div class="w-full md:w-auto flex justify-center text-slate-400 text-2xl md:px-3 lg:px-6">
+                                <span class="transform rotate-90 md:rotate-0">&rarr;</span>
+                            </div>
+
+                            <!-- n8n -->
+                            <div id="node-n8n" data-title="n8n" data-text="The central orchestrator. It connects all other services, executing workflows for sending SMS, processing replies, and triggering alerts." class="component-node bg-white p-4 rounded-lg shadow-lg border-2 border-indigo-500 text-center w-36 flex-shrink-0">
+                                <span class="text-4xl">⚙️</span>
+                                <h4 class="font-bold mt-2">n8n</h4>
+                                <p class="text-xs text-slate-500">Orchestrator</p>
+                            </div>
+
+                            <!-- Arrow -->
+                            <div class="w-full md:w-auto flex justify-center text-slate-400 text-2xl md:px-3 lg:px-6">
+                                <span class="transform rotate-90 md:rotate-0">&rarr;</span>
+                            </div>
+
+                            <!-- OpenAI -->
+                            <div id="node-ai" data-title="OpenAI" data-text="The intelligence engine. It analyzes the content of incoming SMS replies to classify their intent and importance, enabling automated decision-making." class="component-node bg-white p-4 rounded-lg shadow-md border border-slate-200 text-center w-36 flex-shrink-0">
+                                <span class="text-4xl">🧠</span>
+                                <h4 class="font-bold mt-2">OpenAI</h4>
+                            </div>
+
+                            <!-- Arrow -->
+                             <div class="w-full md:w-auto flex justify-center text-slate-400 text-2xl md:px-3 lg:px-6">
+                                <span class="transform rotate-90 md:rotate-0">&rarr;</span>
+                            </div>
+
+                            <!-- Telegram -->
+                            <div id="node-tg" data-title="Telegram" data-text="The alerting system. It sends real-time notifications to team members for high-importance replies, ensuring urgent messages are handled promptly." class="component-node bg-white p-4 rounded-lg shadow-md border border-slate-200 text-center w-36 flex-shrink-0">
+                                <span class="text-4xl">📢</span>
+                                <h4 class="font-bold mt-2">Telegram</h4>
+                            </div>
+                        </div>
+                    </div>
+                     <div id="component-details" class="w-full max-w-4xl bg-white p-6 rounded-lg shadow-md min-h-[150px] border border-slate-200">
+                        <h3 id="details-title" class="text-xl font-bold text-indigo-600 mb-2">Select a Component</h3>
+                        <p id="details-text" class="text-slate-600">Click on a component in the diagram to see its function and connections.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View 2: Workflow Explorer -->
+            <section id="workflows" class="content-section">
+                 <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold mb-2">Workflow Explorer</h2>
+                    <p class="text-slate-600 max-w-3xl mx-auto">This section breaks down the core automation processes step-by-step. Use the buttons below to switch between the outbound campaign flow, the process for capturing inbound replies, and the AI analysis and alerting sequence.</p>
+                </div>
+                <div class="flex justify-center space-x-2 sm:space-x-4 mb-8">
+                    <button data-workflow="outbound" class="workflow-btn bg-indigo-600 text-white px-4 py-2 rounded-md shadow-sm">1. Outbound Campaign</button>
+                    <button data-workflow="inbound" class="workflow-btn bg-white text-slate-700 px-4 py-2 rounded-md shadow-sm border">2. Inbound Capture</button>
+                    <button data-workflow="analysis" class="workflow-btn bg-white text-slate-700 px-4 py-2 rounded-md shadow-sm border">3. AI Analysis & Alert</button>
+                </div>
+
+                <div id="workflow-content">
+                    <!-- Outbound -->
+                    <div id="outbound" class="workflow-diagram">
+                        <div class="flex flex-col items-center space-y-4">
+                            <div class="step-card bg-white p-4 rounded-lg shadow w-full max-w-md text-center border-l-4 border-green-500">
+                                <h4 class="font-bold">Trigger</h4>
+                                <p class="text-sm text-slate-600">Manual edit in Google Sheets or a daily scheduled cron job in n8n.</p>
+                            </div>
+                            <div class="arrow"></div>
+                            <div class="step-card bg-white p-4 rounded-lg shadow w-full max-w-md text-center">
+                                <h4 class="font-bold">Read Data</h4>
+                                <p class="text-sm text-slate-600">n8n fetches rows from Google Sheets where Status is 'Pending' and Send Date is 'Today'.</p>
+                            </div>
+                            <div class="arrow"></div>
+                            <div class="step-card bg-white p-4 rounded-lg shadow w-full max-w-md text-center">
+                                <h4 class="font-bold">Send SMS</h4>
+                                <p class="text-sm text-slate-600">For each row, n8n calls the SMS Gateway API with the phone number and message.</p>
+                            </div>
+                             <div class="arrow"></div>
+                            <div class="step-card bg-white p-4 rounded-lg shadow w-full max-w-md text-center border-l-4 border-yellow-500">
+                                <h4 class="font-bold">Update Status</h4>
+                                <p class="text-sm text-slate-600">On success, n8n updates the sheet row to 'Sent'. On failure, it updates to 'Failed' and flags for retry.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Inbound -->
+                     <div id="inbound" class="workflow-diagram hidden">
+                        <div class="flex flex-col items-center space-y-4">
+                            <div class="step-card bg-white p-4 rounded-lg shadow w-full max-w-md text-center border-l-4 border-blue-500">
+                                <h4 class="font-bold">SMS Reply Received</h4>
+                                <p class="text-sm text-slate-600">A contact replies to a campaign message, and the Android phone receives it.</p>
+                            </div>
+                            <div class="arrow"></div>
+                            <div class="step-card bg-white p-4 rounded-lg shadow w-full max-w-md text-center">
+                                <h4 class="font-bold">Trigger Webhook</h4>
+                                <p class="text-sm text-slate-600">The SMS Gateway app immediately sends the message data (number, text, timestamp) to a pre-configured n8n webhook URL.</p>
+                            </div>
+                            <div class="arrow"></div>
+                            <div class="step-card bg-white p-4 rounded-lg shadow w-full max-w-md text-center">
+                                <h4 class="font-bold">Log Reply</h4>
+                                <p class="text-sm text-slate-600">n8n receives the webhook data and adds a new row to the 'Replies' sheet in Google Sheets, marking it as unanalyzed.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Analysis -->
+                     <div id="analysis" class="workflow-diagram hidden">
+                        <div class="flex flex-col items-center space-y-4">
+                            <div class="step-card bg-white p-4 rounded-lg shadow w-full max-w-md text-center border-l-4 border-purple-500">
+                                <h4 class="font-bold">Monitor Sheet</h4>
+                                <p class="text-sm text-slate-600">n8n continuously checks the 'Replies' sheet for new rows where 'Analyzed' is FALSE.</p>
+                            </div>
+                            <div class="arrow"></div>
+                            <div class="step-card bg-white p-4 rounded-lg shadow w-full max-w-md text-center">
+                                <h4 class="font-bold">AI Classification</h4>
+                                <p class="text-sm text-slate-600">The reply text is sent to the OpenAI node to classify its intent (e.g., inquiry, complaint) and importance (high, medium, low).</p>
+                            </div>
+                            <div class="arrow"></div>
+                             <div class="step-card bg-white p-4 rounded-lg shadow w-full max-w-md text-center">
+                                <h4 class="font-bold">Update Sheet with AI Data</h4>
+                                <p class="text-sm text-slate-600">n8n updates the row in Google Sheets with the intent and importance received from OpenAI and sets 'Analyzed' to TRUE.</p>
+                            </div>
+                            <div class="arrow"></div>
+                            <div class="step-card bg-white p-4 rounded-lg shadow w-full max-w-md text-center border-l-4 border-red-500">
+                                <h4 class="font-bold">Conditional Alert</h4>
+                                <p class="text-sm text-slate-600">If the importance is 'high', n8n formats and sends a detailed alert to a designated Telegram channel or user.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View 3: Component Deep Dive -->
+            <section id="components" class="content-section">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold mb-2">Component Deep Dive</h2>
+                    <p class="text-slate-600 max-w-3xl mx-auto">This section provides a detailed look at the function of each component within the automation system. Understanding the role of each piece is key to managing, troubleshooting, and extending the workflow's capabilities.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow border border-slate-200">
+                        <h3 class="text-xl font-bold mb-2 text-green-600">Google Sheets</h3>
+                        <p class="text-slate-600">Stores contact list, campaign messages, and message logs (including replies). Acts as your campaign database.</p>
+                    </div>
+                     <div class="bg-white p-6 rounded-lg shadow border border-slate-200">
+                        <h3 class="text-xl font-bold mb-2 text-blue-600">SMS Gateway (Android App)</h3>
+                        <p class="text-slate-600">Sends/receives SMS messages via device SIM card (local rates, cheaper than Twilio). Has REST API endpoints for sending and receiving.</p>
+                    </div>
+                     <div class="bg-white p-6 rounded-lg shadow border border-slate-200">
+                        <h3 class="text-xl font-bold mb-2 text-indigo-600">n8n</h3>
+                        <p class="text-slate-600">Orchestrates all automations. It connects the other components, handling the logic for sending, receiving, analyzing, and alerting.</p>
+                    </div>
+                     <div class="bg-white p-6 rounded-lg shadow border border-slate-200">
+                        <h3 class="text-xl font-bold mb-2 text-purple-600">OpenAI Node</h3>
+                        <p class="text-slate-600">Classifies or analyzes message replies by importance or intent, adding a layer of intelligence to the response handling.</p>
+                    </div>
+                     <div class="bg-white p-6 rounded-lg shadow border border-slate-200">
+                        <h3 class="text-xl font-bold mb-2 text-sky-600">Telegram</h3>
+                        <p class="text-slate-600">Sends urgent or categorized alerts to team members, ensuring high-priority replies are addressed quickly.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- View 4: Future Improvements -->
+            <section id="improvements" class="content-section">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold mb-2">Smart Improvements</h2>
+                    <p class="text-slate-600 max-w-3xl mx-auto">The current system is powerful, but there's always room for growth. This section outlines potential enhancements to increase efficiency, reliability, and insight, turning a great automation into an indispensable business tool.</p>
+                </div>
+                <div class="space-y-4">
+                    <div class="bg-white p-5 rounded-lg shadow border border-slate-200">
+                        <h3 class="font-bold text-lg">Automatic Categorization</h3>
+                        <p class="text-slate-600 my-1">Save common intents like “pricing,” “location,” “hours” and auto-generate template replies.</p>
+                        <span class="text-sm font-medium bg-green-100 text-green-800 px-2 py-1 rounded-full">Benefit: Faster response time</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow border border-slate-200">
+                        <h3 class="font-bold text-lg">Rate Limiting / Batch Sending</h3>
+                        <p class="text-slate-600 my-1">Limit sends to e.g. 20/min to avoid SIM blocking.</p>
+                        <span class="text-sm font-medium bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full">Benefit: Avoids carrier issues</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow border border-slate-200">
+                        <h3 class="font-bold text-lg">Error & Delivery Logs</h3>
+                        <p class="text-slate-600 my-1">Store delivery status in Sheets or Airtable.</p>
+                        <span class="text-sm font-medium bg-blue-100 text-blue-800 px-2 py-1 rounded-full">Benefit: Transparency</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow border border-slate-200">
+                        <h3 class="font-bold text-lg">Message Templates</h3>
+                        <p class="text-slate-600 my-1">Keep reusable campaigns in a separate sheet.</p>
+                        <span class="text-sm font-medium bg-purple-100 text-purple-800 px-2 py-1 rounded-full">Benefit: Consistency</span>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow border border-slate-200">
+                        <h3 class="font-bold text-lg">Dashboard</h3>
+                        <p class="text-slate-600 my-1">Use Google Data Studio or Looker Studio on top of Sheets for an overview.</p>
+                        <span class="text-sm font-medium bg-pink-100 text-pink-800 px-2 py-1 rounded-full">Benefit: Real-time visibility</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileNav = document.getElementById('mobile-nav');
+            const contentSections = document.querySelectorAll('.content-section');
+            const workflowBtns = document.querySelectorAll('.workflow-btn');
+            const workflowDiagrams = document.querySelectorAll('.workflow-diagram');
+            const componentNodes = document.querySelectorAll('.component-node');
+            const detailsTitle = document.getElementById('details-title');
+            const detailsText = document.getElementById('details-text');
+
+            function switchView(viewName) {
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.dataset.view === viewName);
+                });
+                contentSections.forEach(section => {
+                    section.classList.toggle('active', section.id === viewName);
+                });
+                if(mobileNav.value !== viewName) {
+                    mobileNav.value = viewName;
+                }
+                window.location.hash = viewName;
+            }
+
+            function switchWorkflow(workflowName) {
+                workflowBtns.forEach(btn => {
+                    if (btn.dataset.workflow === workflowName) {
+                        btn.classList.add('bg-indigo-600', 'text-white');
+                        btn.classList.remove('bg-white', 'text-slate-700');
+                    } else {
+                        btn.classList.add('bg-white', 'text-slate-700');
+                        btn.classList.remove('bg-indigo-600', 'text-white');
+                    }
+                });
+
+                workflowDiagrams.forEach(diagram => {
+                    diagram.classList.toggle('hidden', diagram.id !== workflowName);
+                });
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const viewName = e.target.dataset.view;
+                    switchView(viewName);
+                });
+            });
+            
+            mobileNav.addEventListener('change', (e) => {
+                switchView(e.target.value);
+            });
+
+            workflowBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const workflowName = e.target.dataset.workflow;
+                    switchWorkflow(workflowName);
+                });
+            });
+
+            componentNodes.forEach(node => {
+                node.addEventListener('click', (e) => {
+                    const targetNode = e.currentTarget;
+                    
+                    componentNodes.forEach(n => n.classList.remove('selected'));
+                    targetNode.classList.add('selected');
+
+                    detailsTitle.textContent = targetNode.dataset.title;
+                    detailsText.textContent = targetNode.dataset.text;
+                });
+            });
+
+            // Initial view based on hash or default to overview
+            const initialView = window.location.hash.substring(1) || 'overview';
+            switchView(initialView);
+            switchWorkflow('outbound'); // Default workflow view
+        });
+    </script>
+</body>
+</html>
+
+
